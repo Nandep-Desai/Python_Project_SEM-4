@@ -1,0 +1,189 @@
+{% extends 'patient/base.html' %}
+
+{% block title %}Home - Healthcare System{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="bg-primary text-white py-5 mb-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <h1 class="display-4 fw-bold mb-4">
+                    <i class="fas fa-heartbeat me-3"></i>
+                    Welcome to HealthCare System
+                </h1>
+                <p class="lead mb-4">
+                    Your health is our priority. Book appointments with experienced doctors, 
+                    manage your medical records, and get the care you deserve.
+                </p>
+                <div class="d-grid gap-2 d-md-flex">
+                    <a href="{% url 'patient_register' %}" class="btn btn-warning btn-lg me-md-2">
+                        <i class="fas fa-user-plus me-2"></i>Register Now
+                    </a>
+                    <a href="{% url 'patient_login' %}" class="btn btn-outline-light btn-lg">
+                        <i class="fas fa-sign-in-alt me-2"></i>Login
+                    </a>
+                </div>
+            </div>
+            <div class="col-md-6 text-center">
+                <i class="fas fa-hospital fa-10x opacity-25"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Features Section -->
+<div class="container py-5">
+    <div class="row text-center mb-5">
+        <div class="col-12">
+            <h2 class="display-5 fw-bold text-primary mb-4">Our Services</h2>
+            <p class="lead text-muted">Comprehensive healthcare solutions at your fingertips</p>
+        </div>
+    </div>
+    
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                        <i class="fas fa-calendar-plus fa-2x"></i>
+                    </div>
+                    <h5 class="card-title">Easy Appointment Booking</h5>
+                    <p class="card-text">
+                        Schedule appointments with your preferred doctors at your convenient time. 
+                        Our system makes booking hassle-free.
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <div class="bg-success text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                        <i class="fas fa-user-md fa-2x"></i>
+                    </div>
+                    <h5 class="card-title">Expert Doctors</h5>
+                    <p class="card-text">
+                        Consult with experienced and specialized doctors across various medical fields. 
+                        Quality care from trusted professionals.
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <div class="bg-info text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                        <i class="fas fa-clipboard-list fa-2x"></i>
+                    </div>
+                    <h5 class="card-title">Appointment Management</h5>
+                    <p class="card-text">
+                        View, reschedule, or cancel your appointments easily. Keep track of your 
+                        medical history and upcoming visits.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Specializations Section -->
+<div class="bg-light py-5">
+    <div class="container">
+        <div class="row text-center mb-5">
+            <div class="col-12">
+                <h2 class="display-5 fw-bold text-primary mb-4">Medical Specializations</h2>
+                <p class="lead text-muted">Choose from our wide range of medical specialties</p>
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-3 col-sm-6">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <i class="fas fa-heart text-danger fa-3x mb-3"></i>
+                        <h6 class="card-title">Cardiology</h6>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <i class="fas fa-brain text-primary fa-3x mb-3"></i>
+                        <h6 class="card-title">Neurology</h6>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <i class="fas fa-bone text-warning fa-3x mb-3"></i>
+                        <h6 class="card-title">Orthopedics</h6>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <i class="fas fa-baby text-info fa-3x mb-3"></i>
+                        <h6 class="card-title">Pediatrics</h6>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <i class="fas fa-female text-danger fa-3x mb-3"></i>
+                        <h6 class="card-title">Gynecology</h6>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <i class="fas fa-cut text-success fa-3x mb-3"></i>
+                        <h6 class="card-title">Surgery</h6>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <i class="fas fa-stethoscope text-primary fa-3x mb-3"></i>
+                        <h6 class="card-title">General Medicine</h6>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <i class="fas fa-tooth text-info fa-3x mb-3"></i>
+                        <h6 class="card-title">Dentistry</h6>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- CTA Section -->
+<div class="container py-5">
+    <div class="row">
+        <div class="col-12">
+            <div class="card bg-primary text-white">
+                <div class="card-body text-center py-5">
+                    <h2 class="fw-bold mb-4">Ready to Get Started?</h2>
+                    <p class="lead mb-4">
+                        Join thousands of patients who trust our healthcare system for their medical needs.
+                    </p>
+                    <a href="{% url 'patient_register' %}" class="btn btn-warning btn-lg">
+                        <i class="fas fa-user-plus me-2"></i>Register Today
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

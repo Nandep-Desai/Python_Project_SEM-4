@@ -1,0 +1,257 @@
+{% extends 'patient/base.html' %}
+
+{% block title %}Dashboard - Healthcare System{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="text-primary mb-1">
+                        <i class="fas fa-tachometer-alt me-2"></i>Patient Dashboard
+                    </h2>
+                    <p class="text-muted">Welcome back, {{ patient.user.first_name }}!</p>
+                </div>
+                <div>
+                    <a href="{% url 'book_appointment' %}" class="btn btn-primary">
+                        <i class="fas fa-calendar-plus me-2"></i>Book New Appointment
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="row mb-4">
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Total Appointments</h6>
+                            <h3 class="mb-0">{{ patient.appointments.count }}</h3>
+                        </div>
+                        <div>
+                            <i class="fas fa-calendar-alt fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Upcoming</h6>
+                            <h3 class="mb-0">{{ upcoming_appointments.count }}</h3>
+                        </div>
+                        <div>
+                            <i class="fas fa-clock fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Completed</h6>
+                            <h3 class="mb-0">{{ patient.appointments.filter.status='COMPLETED'.count|default:0 }}</h3>
+                        </div>
+                        <div>
+                            <i class="fas fa-check-circle fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">This Month</h6>
+                            <h3 class="mb-0">{{ patient.appointments.filter.created_at__month=request.resolver_match.args.0.month|default:0 }}</h3>
+                        </div>
+                        <div>
+                            <i class="fas fa-calendar-week fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Upcoming Appointments -->
+        <div class="col-lg-8 mb-4">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-calendar-alt me-2"></i>Upcoming Appointments
+                    </h5>
+                    <a href="{% url 'view_appointments' %}" class="btn btn-sm btn-outline-primary">
+                        View All
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if upcoming_appointments %}
+                        {% for appointment in upcoming_appointments %}
+                            <div class="appointment-card card mb-3 {{ appointment.status|lower }}">
+                                <div class="card-body">
+                                    <div class="row align-items-center">
+                                        <div class="col-md-3">
+                                            <h6 class="mb-1">
+                                                <i class="fas fa-user-md me-2"></i>
+                                                Dr. {{ appointment.doctor.user.first_name }} {{ appointment.doctor.user.last_name }}
+                                            </h6>
+                                            <small class="text-muted">{{ appointment.doctor.specialization }}</small>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <p class="mb-1">
+                                                <i class="fas fa-calendar me-2"></i>
+                                                {{ appointment.appointment_date|date:"M d, Y" }}
+                                            </p>
+                                            <p class="mb-0">
+                                                <i class="fas fa-clock me-2"></i>
+                                                {{ appointment.appointment_time|time:"g:i A" }}
+                                            </p>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <span class="badge bg-{% if appointment.status == 'PENDING' %}warning{% elif appointment.status == 'CONFIRMED' %}success{% elif appointment.status == 'COMPLETED' %}secondary{% else %}danger{% endif %}">
+                                                {{ appointment.get_status_display }}
+                                            </span>
+                                        </div>
+                                        <div class="col-md-3 text-end">
+                                            <a href="{% url 'appointment_detail' appointment.id %}" class="btn btn-sm btn-outline-info me-2">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            {% if appointment.status in 'PENDING,CONFIRMED' and appointment.appointment_date >= today %}
+                                                <a href="{% url 'cancel_appointment' appointment.id %}" 
+                                                   class="btn btn-sm btn-outline-danger"
+                                                   onclick="return confirm('Are you sure you want to cancel this appointment?')">
+                                                    <i class="fas fa-times"></i>
+                                                </a>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                            <h6 class="text-muted">No upcoming appointments</h6>
+                            <p class="text-muted">Book your first appointment to get started</p>
+                            <a href="{% url 'book_appointment' %}" class="btn btn-primary">
+                                <i class="fas fa-calendar-plus me-2"></i>Book Appointment
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Patient Info & Quick Actions -->
+        <div class="col-lg-4 mb-4">
+            <!-- Patient Information -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-user-circle me-2"></i>Patient Information
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <strong>Name:</strong> {{ patient.user.first_name }} {{ patient.user.last_name }}
+                    </div>
+                    {% if patient.phone_number %}
+                        <div class="mb-3">
+                            <strong>Phone:</strong> {{ patient.phone_number }}
+                        </div>
+                    {% endif %}
+                    {% if patient.date_of_birth %}
+                        <div class="mb-3">
+                            <strong>Date of Birth:</strong> {{ patient.date_of_birth|date:"M d, Y" }}
+                        </div>
+                    {% endif %}
+                    {% if patient.blood_group %}
+                        <div class="mb-3">
+                            <strong>Blood Group:</strong> {{ patient.blood_group }}
+                        </div>
+                    {% endif %}
+                    {% if patient.gender %}
+                        <div class="mb-3">
+                            <strong>Gender:</strong> {{ patient.get_gender_display }}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-bolt me-2"></i>Quick Actions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'book_appointment' %}" class="btn btn-primary">
+                            <i class="fas fa-calendar-plus me-2"></i>Book New Appointment
+                        </a>
+                        <a href="{% url 'view_appointments' %}" class="btn btn-outline-primary">
+                            <i class="fas fa-calendar-alt me-2"></i>View All Appointments
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    {% if recent_appointments %}
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-history me-2"></i>Recent Activity
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="timeline">
+                            {% for appointment in recent_appointments|slice:":5" %}
+                                <div class="d-flex mb-3">
+                                    <div class="flex-shrink-0">
+                                        <div class="bg-{% if appointment.status == 'COMPLETED' %}success{% elif appointment.status == 'CANCELLED' %}danger{% else %}primary{% endif %} rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                                            <i class="fas fa-{% if appointment.status == 'COMPLETED' %}check{% elif appointment.status == 'CANCELLED' %}times{% else %}calendar{% endif %} text-white"></i>
+                                        </div>
+                                    </div>
+                                    <div class="flex-grow-1 ms-3">
+                                        <h6 class="mb-1">
+                                            Appointment with Dr. {{ appointment.doctor.user.first_name }} {{ appointment.doctor.user.last_name }}
+                                        </h6>
+                                        <p class="mb-1 text-muted">
+                                            {{ appointment.appointment_date|date:"M d, Y" }} at {{ appointment.appointment_time|time:"g:i A" }}
+                                        </p>
+                                        <small class="text-muted">{{ appointment.created_at|timesince }} ago</small>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
