@@ -1,0 +1,278 @@
+{% extends 'patient/base.html' %}
+
+{% block title %}Appointment Details - Healthcare System{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="text-primary mb-1">
+                        <i class="fas fa-calendar-alt me-2"></i>Appointment Details
+                    </h2>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="{% url 'patient_dashboard' %}">Dashboard</a></li>
+                            <li class="breadcrumb-item"><a href="{% url 'view_appointments' %}">My Appointments</a></li>
+                            <li class="breadcrumb-item active">Appointment #{{ appointment.id }}</li>
+                        </ol>
+                    </nav>
+                </div>
+                <div>
+                    {% if appointment.status in 'PENDING,CONFIRMED' and appointment.appointment_date >= today %}
+                        <a href="{% url 'cancel_appointment' appointment.id %}" 
+                           class="btn btn-outline-danger"
+                           onclick="return confirm('Are you sure you want to cancel this appointment?')">
+                            <i class="fas fa-times me-2"></i>Cancel Appointment
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Main Appointment Information -->
+        <div class="col-lg-8 mb-4">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-info-circle me-2"></i>Appointment Information
+                    </h5>
+                    <span class="badge bg-{% if appointment.status == 'PENDING' %}warning{% elif appointment.status == 'CONFIRMED' %}success{% elif appointment.status == 'COMPLETED' %}secondary{% else %}danger{% endif %} fs-6">
+                        {{ appointment.get_status_display }}
+                    </span>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <h6 class="text-muted mb-2">Appointment Date & Time</h6>
+                            <p class="mb-0">
+                                <i class="fas fa-calendar me-2 text-primary"></i>
+                                <strong>{{ appointment.appointment_date|date:"l, F d, Y" }}</strong>
+                            </p>
+                            <p class="mb-0">
+                                <i class="fas fa-clock me-2 text-primary"></i>
+                                <strong>{{ appointment.appointment_time|time:"g:i A" }}</strong>
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-muted mb-2">Appointment ID</h6>
+                            <p class="mb-0">
+                                <i class="fas fa-hashtag me-2 text-primary"></i>
+                                <strong>{{ appointment.id }}</strong>
+                            </p>
+                            <h6 class="text-muted mb-2 mt-3">Created</h6>
+                            <p class="mb-0">
+                                <i class="fas fa-calendar-plus me-2 text-primary"></i>
+                                {{ appointment.created_at|date:"M d, Y g:i A" }}
+                            </p>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <div class="row mb-3">
+                        <div class="col-12">
+                            <h6 class="text-muted mb-2">Symptoms / Reason for Visit</h6>
+                            <div class="bg-light p-3 rounded">
+                                <p class="mb-0">{{ appointment.symptoms }}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if appointment.notes and appointment.status == 'COMPLETED' %}
+                        <hr>
+                        <div class="row">
+                            <div class="col-12">
+                                <h6 class="text-muted mb-2">Doctor's Notes</h6>
+                                <div class="alert alert-info">
+                                    <i class="fas fa-user-md me-2"></i>
+                                    {{ appointment.notes }}
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    {% if appointment.updated_at != appointment.created_at %}
+                        <hr>
+                        <div class="row">
+                            <div class="col-12">
+                                <small class="text-muted">
+                                    <i class="fas fa-edit me-2"></i>
+                                    Last updated: {{ appointment.updated_at|date:"M d, Y g:i A" }}
+                                </small>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Doctor Information -->
+        <div class="col-lg-4 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-user-md me-2"></i>Doctor Information
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-3">
+                        <i class="fas fa-user-md fa-4x text-primary mb-3"></i>
+                        <h5 class="mb-1">
+                            Dr. {{ appointment.doctor.user.first_name }} {{ appointment.doctor.user.last_name }}
+                        </h5>
+                        <p class="text-muted mb-0">{{ appointment.doctor.get_specialization_display }}</p>
+                    </div>
+
+                    <hr>
+
+                    <div class="mb-3">
+                        <h6 class="text-muted mb-2">Contact Information</h6>
+                        {% if appointment.doctor.phone_number %}
+                            <p class="mb-1">
+                                <i class="fas fa-phone me-2"></i>
+                                {{ appointment.doctor.phone_number }}
+                            </p>
+                        {% endif %}
+                        <p class="mb-0">
+                            <i class="fas fa-envelope me-2"></i>
+                            {{ appointment.doctor.user.email|default:"Not provided" }}
+                        </p>
+                    </div>
+
+                    <div class="mb-3">
+                        <h6 class="text-muted mb-2">Professional Details</h6>
+                        {% if appointment.doctor.license_number %}
+                            <p class="mb-1">
+                                <i class="fas fa-id-card me-2"></i>
+                                License: {{ appointment.doctor.license_number }}
+                            </p>
+                        {% endif %}
+                        {% if appointment.doctor.experience_years %}
+                            <p class="mb-1">
+                                <i class="fas fa-award me-2"></i>
+                                Experience: {{ appointment.doctor.experience_years }} years
+                            </p>
+                        {% endif %}
+                        {% if appointment.doctor.consultation_fee %}
+                            <p class="mb-0">
+                                <i class="fas fa-dollar-sign me-2"></i>
+                                Consultation Fee: ${{ appointment.doctor.consultation_fee }}
+                            </p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Patient Information -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-user me-2"></i>Patient Information
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <h6 class="text-muted mb-2">Personal Details</h6>
+                        <p class="mb-1">
+                            <i class="fas fa-user me-2"></i>
+                            {{ patient.user.first_name }} {{ patient.user.last_name }}
+                        </p>
+                        {% if patient.phone_number %}
+                            <p class="mb-1">
+                                <i class="fas fa-phone me-2"></i>
+                                {{ patient.phone_number }}
+                            </p>
+                        {% endif %}
+                        <p class="mb-0">
+                            <i class="fas fa-envelope me-2"></i>
+                            {{ patient.user.email }}
+                        </p>
+                    </div>
+
+                    {% if patient.date_of_birth or patient.blood_group or patient.gender %}
+                        <div class="mb-3">
+                            <h6 class="text-muted mb-2">Medical Information</h6>
+                            {% if patient.date_of_birth %}
+                                <p class="mb-1">
+                                    <i class="fas fa-birthday-cake me-2"></i>
+                                    DOB: {{ patient.date_of_birth|date:"M d, Y" }}
+                                </p>
+                            {% endif %}
+                            {% if patient.blood_group %}
+                                <p class="mb-1">
+                                    <i class="fas fa-tint me-2"></i>
+                                    Blood Group: {{ patient.blood_group }}
+                                </p>
+                            {% endif %}
+                            {% if patient.gender %}
+                                <p class="mb-0">
+                                    <i class="fas fa-venus-mars me-2"></i>
+                                    Gender: {{ patient.get_gender_display }}
+                                </p>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card bg-light">
+                <div class="card-body text-center">
+                    <h6 class="card-title">Actions</h6>
+                    <div class="btn-group flex-wrap" role="group">
+                        <a href="{% url 'view_appointments' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>Back to Appointments
+                        </a>
+                        <a href="{% url 'patient_dashboard' %}" class="btn btn-outline-primary">
+                            <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                        </a>
+                        <a href="{% url 'book_appointment' %}" class="btn btn-outline-success">
+                            <i class="fas fa-calendar-plus me-2"></i>Book New Appointment
+                        </a>
+                        {% if appointment.status in 'PENDING,CONFIRMED' and appointment.appointment_date >= today %}
+                            <a href="{% url 'cancel_appointment' appointment.id %}" 
+                               class="btn btn-outline-danger"
+                               onclick="return confirm('Are you sure you want to cancel this appointment?')">
+                                <i class="fas fa-times me-2"></i>Cancel This Appointment
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .btn-group.flex-wrap {
+        flex-wrap: wrap;
+    }
+    
+    .btn-group.flex-wrap .btn {
+        margin: 0.25rem;
+    }
+    
+    @media (max-width: 768px) {
+        .btn-group.flex-wrap {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .btn-group.flex-wrap .btn {
+            width: 100%;
+            margin: 0.25rem 0;
+        }
+    }
+</style>
+{% endblock %}
